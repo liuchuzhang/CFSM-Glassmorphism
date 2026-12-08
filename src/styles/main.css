@@ -1,7 +1,7 @@
 /*
  * Signal 色阶：直接取自 Komari `styles/main.css` 的 --signal-1..5，
  * 亮色、暗色与两套色觉友好变体原样移植，不映射到本主题既有的语义色。
- * 延迟与丢包柱状图靠这套色阶分级，而不是靠柱子高度表达数值。
+ * 延迟趋势、状态点和丢包数值共用这套色阶。
  */
 :root {
   --signal-1: #059669;
@@ -1897,14 +1897,13 @@ a {
   overflow: hidden;
   border-radius: 8px;
   /*
-   * 上游盒子与延迟 / 丢包面板都是 `bg-slate-500/5`，玻璃主题把它覆盖成
+   * 上游盒子是 `bg-slate-500/5`，玻璃主题把它覆盖成
    * 亮色 `rgb(255 255 255 / 15%)`、暗色 `rgb(255 255 255 / 5%)`（与详情页信息格同一条规则）。
    */
   background: rgb(255 255 255 / 15%);
 }
 
 :root[data-theme='dark'] .node-box,
-:root[data-theme='dark'] .node-probe,
 :root[data-theme='dark'] .carrier-routes {
   background: rgb(255 255 255 / 5%);
 }
@@ -1978,80 +1977,145 @@ a {
 }
 
 .node-probe {
+  --probe-grid: auto minmax(0, max-content) max-content minmax(3.5rem, 1fr) max-content;
   display: grid;
   min-width: 0;
-  grid-template-columns: minmax(0, 91px) minmax(12px, 1fr) max-content;
-  grid-auto-rows: 22px;
-  align-items: center;
-  column-gap: 4px;
-  padding: 3px 6px;
-  border-radius: 8px;
-  background: rgb(255 255 255 / 15%);
-  color: var(--ink);
+  grid-template-columns: var(--probe-grid);
+  gap: 4px;
+  color: var(--muted);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  line-height: 1;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .node-card--offline .node-probe {
   opacity: 0.5;
-  filter: blur(4px);
 }
 
-.node-card--mini .node-probe {
-  grid-auto-rows: 20px;
-  padding: 2px 4px;
-}
+.node-card--mini .node-probe { font-size: 10px; }
 
-.node-probe__latency,
-.node-probe__loss {
-  display: flex;
+.node-probe__row {
+  display: grid;
   min-width: 0;
+  min-height: 20px;
+  grid-column: 1 / -1;
+  grid-template-columns: var(--probe-grid);
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 4px;
-  white-space: nowrap;
+  column-gap: inherit;
+  padding-inline: 2px;
+  border-radius: 6px;
 }
 
-.node-probe__latency { grid-column: 1; }
-
-.node-probe__loss {
-  grid-column: 3;
-  justify-content: flex-end;
-  color: var(--muted);
+.node-probe__row:hover {
+  background: rgb(100 116 139 / 5%);
 }
+
+.node-probe [data-tone='1'] { color: var(--signal-1); }
+.node-probe [data-tone='2'] { color: var(--signal-2); }
+.node-probe [data-tone='3'] { color: var(--signal-3); }
+.node-probe [data-tone='4'] { color: var(--signal-4); }
+.node-probe [data-tone='5'] { color: var(--signal-5); }
 
 .node-probe__dot {
-  width: 5px;
-  height: 5px;
-  flex: none;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: var(--success);
+  background: currentColor;
 }
+
+.node-probe__dot:not([data-tone]) { opacity: 0.4; }
 
 .node-probe__label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.node-probe__value {
-  color: var(--success);
+.node-probe__latency,
+.node-probe__loss-value {
   font-weight: 500;
+  text-align: end;
+  white-space: nowrap;
 }
 
-.node-probe__value--muted { color: var(--muted); }
+.node-probe__loss {
+  display: grid;
+  min-width: 3.75rem;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  justify-self: stretch;
+  column-gap: 2px;
+  white-space: nowrap;
+}
 
-.node-probe__trend {
+.node-probe__loss > span:first-child:not(.node-probe__loss-value) { opacity: 0.8; }
+.node-probe__loss-value { grid-column: 2; }
+
+.node-probe__trend { min-width: 0; }
+
+.node-probe__hit {
   position: relative;
-  min-width: 0;
-  grid-column: 2;
-  align-self: stretch;
+  display: block;
+  height: 16px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.node-probe__chart {
+.node-probe__line {
   position: absolute;
-  inset: 0;
-  min-width: 0;
+  top: 50%;
+  display: block;
+  width: 100%;
+  height: 16px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.node-probe__marker {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 16px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.node-probe__tooltip {
+  position: absolute;
+  z-index: 30;
+  bottom: 100%;
+  display: grid;
+  width: max-content;
+  gap: 2px;
+  margin-bottom: 4px;
+  padding: 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ink) 85%, transparent);
+  color: var(--background);
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+@media (pointer: coarse), (max-width: 420px) {
+  .node-probe__hit {
+    min-height: 2rem;
+    margin-block: -0.375rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .node-probe { --probe-grid: auto minmax(0, max-content) max-content minmax(3rem, 1fr) max-content; }
+  .node-probe__loss { column-gap: 4px; }
 }
 
 .carrier-routes {

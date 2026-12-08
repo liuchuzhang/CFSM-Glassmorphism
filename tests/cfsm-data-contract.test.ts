@@ -8,7 +8,7 @@ import {
 import { toGlassServer as toGlassServerView } from '@/services/cfsm/glassmorphism-adapter'
 import { numericWindowSamples, probeSeriesFor, seriesTargets } from '@/domain/probe-window'
 import { PROBE_TARGETS } from '@/constants/probes'
-import { probeTrendOptions } from '@/domain/probe-trends'
+import { latencySparkline, nearestSparklineIndex, probeSignal } from '@/domain/probe-trends'
 
 const stylesheet = readFileSync(new URL('../src/styles/main.css', import.meta.url), 'utf8')
 const detailView = readFileSync(new URL('../src/views/ServerDetailView.vue', import.meta.url), 'utf8')
@@ -120,19 +120,22 @@ describe('首页窗口按探测目标分组（BUG-001 回归）', () => {
     expect(numericWindowSamples({ ct: probeSeriesFor(view.history.latencySeries, 'ct') })).toEqual([21, 20])
   })
 
-  it('折线保留原时间戳与缺口，真实零丢包仍是有效数据', () => {
-    const latency = { ct: [
+  it('折线按真实时间戳排列，缺口断开，真实零延迟仍可查看', () => {
+    const chart = latencySparkline([
       { timestamp: 1000, value: 21 },
-      { timestamp: 4000, value: null },
-      { timestamp: 5000, value: 20 },
-    ] }
-    const loss = { ct: [{ timestamp: 1000, value: 0 }] }
-    const chart = probeTrendOptions(['ct'], latency, loss, false)
-    expect(chart?.series).toMatchObject([
-      { data: [[1000, 21], [4000, null], [5000, 20]], connectNulls: false, lineStyle: { type: 'solid' } },
-      { data: [[1000, 0]], connectNulls: false, lineStyle: { type: 'dashed' } },
+      { timestamp: 2000, value: 23 },
+      { timestamp: 3000, value: null },
+      { timestamp: 6000, value: 0 },
     ])
-    expect(probeTrendOptions(['ct'], {}, {}, false)).toBeNull()
+    expect(chart.positions).toEqual([0, 0.2, 0.4, 1])
+    expect(chart.strokes).toHaveLength(1)
+    expect(chart.fills).toHaveLength(1)
+    expect(chart.dots).toHaveLength(1)
+    expect(nearestSparklineIndex(chart.positions, 0.45)).toBe(2)
+    expect(latencySparkline([{ timestamp: 123, value: false }]).dots).toEqual([])
+    expect(probeSignal(0, 'loss')).toBe(1)
+    expect(probeSignal(165, 'latency')).toBe(4)
+    expect(probeSignal(null, 'latency')).toBe(5)
   })
 })
 

@@ -372,7 +372,7 @@ describe('v1.1.0-test.2 的成果不回退', () => {
   it('延迟和丢包同行显示，并保留零丢包的数值', () => {
     expect(serverCard).toContain('class="node-probe__latency"')
     expect(serverCard).toContain('class="node-probe__loss"')
-    expect(serverCard).toContain('lossValue: loss.value ?? probe.packetLoss')
+    expect(serverCard).toContain('latestProbeValue(probe.packetLoss, loss.value)')
     expect(stylesheet).toContain('--signal-1')
     expect(stylesheet).toContain('--signal-5')
   })

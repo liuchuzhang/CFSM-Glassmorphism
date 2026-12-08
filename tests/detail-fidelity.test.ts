@@ -403,8 +403,8 @@ describe('第 11 轮首页成果在本轮不回退', () => {
   })
 
   it('首页窗口折线不发起详情历史请求', () => {
-    expect(serverCard).toContain(':latency="server.history.latencySeries"')
-    expect(serverCard).toContain(':loss="server.history.packetLossSeries"')
+    expect(serverCard).toContain('probeSeriesFor(props.server.history.latencySeries, probe.target)')
+    expect(serverCard).toContain(':samples="probe.samples"')
     expect(serverCard).not.toContain('fetchHistory')
   })
 

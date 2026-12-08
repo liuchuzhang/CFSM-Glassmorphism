@@ -61,10 +61,9 @@ describe('字重落在与上游相同的实体字面上', () => {
     expect(cssBlock('.node-metric__value')).toContain('font-weight: 500')
   })
 
-  it('延迟 / 丢包面板数值是 500，且不加上游没有的 tabular-nums', () => {
-    const probe = cssBlock('.node-probe__value')
-    expect(probe).toContain('font-weight: 500')
-    expect(probe).not.toContain('tabular-nums')
+  it('三网延迟和丢包使用参考主题的中等字重与等宽数字', () => {
+    expect(cssBlock('.node-probe__loss-value')).toContain('font-weight: 500')
+    expect(cssBlock('.node-probe')).toContain('font-variant-numeric: tabular-nums')
   })
 
   it('徽章是 12px / 500 / 16px，对应上游 badgeVariants 的 text-xs font-medium', () => {
@@ -239,12 +238,13 @@ ${selector} {`)
     expect(block('.node-tag')).toContain('height: 20px')
   })
 
-  it('三网监测行和线路摘要共享卡片紧凑边距', () => {
+  it('三网共享列宽，采样折线与丢包值保持对齐', () => {
     const probe = block('.node-probe')
-    expect(probe).toContain('grid-auto-rows: 22px')
-    expect(probe).toContain('padding: 3px 6px')
+    expect(probe).toContain('grid-template-columns: var(--probe-grid)')
+    expect(block('.node-probe__row')).toContain('grid-template-columns: subgrid')
+    expect(block('.node-probe__hit')).toContain('height: 16px')
+    expect(block('.node-probe__loss')).toContain('min-width: 3.75rem')
     expect(block('.carrier-routes')).toContain('padding: 7px 6px 6px')
-    expect(block('.node-probe__trend')).toContain('grid-column: 2')
   })
 })
 

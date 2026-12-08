@@ -180,9 +180,10 @@ describe('Komari fidelity contracts', () => {
     const card = source('../src/components/dashboard/ServerCard.vue')
     const chart = source('../src/components/dashboard/ProbeTrendChart.vue')
     const stylesheet = source('../src/styles/main.css')
-    expect(card).toContain('v-if="hasProbeHistory"')
+    expect(card).toContain('<ProbeTrendChart')
     expect(card).toContain('<CarrierRouteSummary')
-    expect(chart).toContain('vue-echarts')
+    expect(chart).toContain('<linearGradient')
+    expect(chart).toContain('role="tooltip"')
     expect(stylesheet).not.toContain('.node-probe__bars')
 
     // signal 色阶按上游原样移植，含亮色、暗色与两套色觉友好变体。

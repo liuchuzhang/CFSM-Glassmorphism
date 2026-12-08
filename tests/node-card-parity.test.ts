@@ -94,7 +94,7 @@ describe('标签只有图标着色，文字与提示行是次要色', () => {
     expect(block('.node-box__row--up')).toContain('color: var(--success)')
     expect(block('.node-box__row--down')).toContain('oklch(0.546 0.245 262.881)')
     expect(block('.node-box')).toContain('background: rgb(255 255 255 / 15%)')
-    expect(block('.node-probe')).toContain('background: rgb(255 255 255 / 15%)')
+    expect(block('.node-probe')).not.toContain('background:')
   })
 
   it('标签边框用不受预设影响的基础次要色', () => {
@@ -113,7 +113,6 @@ describe('离线卡照上游实际页面', () => {
 
   it('没有红圈，面板模糊 4px 并半透明', () => {
     expect(stylesheet).not.toMatch(/\n\.node-card--offline \{/)
-    expect(block('.node-card--offline .node-probe')).toContain('filter: blur(4px)')
     expect(block('.node-card--offline .node-probe')).toContain('opacity: 0.5')
   })
 

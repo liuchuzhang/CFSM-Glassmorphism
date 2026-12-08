@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent } from 'vue'
+import { computed } from 'vue'
 import type { GlassServer } from '@/types/glassmorphism'
-import type { ProbeTarget } from '@/types/cfsm'
+import type { ProbeValue } from '@/types/cfsm'
 import type { NodeCardSize } from '@/theme/settings'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import AppProgressThin from '@/components/ui/AppProgressThin.vue'
 import CarrierRouteSummary from '@/components/dashboard/CarrierRouteSummary.vue'
+import ProbeTrendChart from '@/components/dashboard/ProbeTrendChart.vue'
 import { resolveRegionCoordinates } from '@/domain/advanced-tools'
-import { windowAverage } from '@/domain/probe-window'
+import { probeSeriesFor, windowAverage } from '@/domain/probe-window'
+import { probeSignal } from '@/domain/probe-trends'
 import { CHINA_ROUTE_CARRIERS } from '@/domain/carrier-routes'
 import {
   daysUntilExpiry,
@@ -156,37 +158,34 @@ const chips = computed(() => {
   return list
 })
 
-const ProbeTrendChart = defineAsyncComponent(() => import('./ProbeTrendChart.vue'))
-
 const probes = computed(() => {
   const carriers = CHINA_ROUTE_CARRIERS.flatMap(({ id }) => props.server.latency.find(probe => probe.target === id) ?? [])
   return carriers.length ? carriers : props.server.latency.slice(0, 1)
 })
-const trendTargets = computed<ProbeTarget[]>((previous) => {
-  const targets = probes.value.map(probe => probe.target)
-  return previous?.length === targets.length && previous.every((target, i) => target === targets[i])
-    ? previous
-    : targets
-})
+function latencyDisplay(value: ProbeValue): string {
+  return typeof value === 'number' ? `${Math.round(value)} ms` : formatLatency(value)
+}
 
-function probeTitle(probe: string, metric: string, samples: number): string {
-  return samples > 0 ? `${probe} ${metric}：${samples} 个真实采样的平均值` : `${probe} ${metric}：最近一次上报`
+function latestProbeValue(value: ProbeValue, average: number | null): ProbeValue {
+  return value === false ? average ?? false : value
 }
 
 const probeRows = computed(() => probes.value.map((probe) => {
   const latency = windowAverage(props.server.history.latencySeries, probe.target)
   const loss = windowAverage(props.server.history.packetLossSeries, probe.target)
+  const latencyValue = latestProbeValue(probe.latency, latency.value)
+  const lossValue = latestProbeValue(probe.packetLoss, loss.value)
   return {
     ...probe,
-    latencyValue: latency.value ?? probe.latency,
-    lossValue: loss.value ?? probe.packetLoss,
-    latencyTitle: probeTitle(probe.label, '延迟', latency.samples),
-    lossTitle: probeTitle(probe.label, '丢包', loss.samples),
-    hasHistory: latency.samples + loss.samples > 0,
+    latencyValue,
+    lossValue,
+    latencyTitle: `${probe.label} ${probe.latency === false && latency.samples ? '平均延迟' : '最近延迟'} ${latencyDisplay(latencyValue)}`,
+    lossTitle: `${probe.label} ${probe.packetLoss === false && loss.samples ? '平均丢包' : '最近丢包'} ${formatProbePercent(lossValue)}`,
+    latencyTone: probeSignal(latencyValue, 'latency'),
+    lossTone: probeSignal(lossValue, 'loss'),
+    samples: probeSeriesFor(props.server.history.latencySeries, probe.target),
   }
 }))
-
-const hasProbeHistory = computed(() => probeRows.value.some(probe => probe.hasHistory))
 
 function handleKeydown(event: KeyboardEvent): void {
   if (event.key !== 'Enter' && event.key !== ' ') return
@@ -445,28 +444,22 @@ function hideMissingImage(event: Event): void {
       </div>
 
       <div v-if="probeRows.length" class="node-probe" aria-label="延迟与丢包">
-        <div v-if="hasProbeHistory" class="node-probe__trend" :style="{ gridRow: `1 / span ${probeRows.length}` }">
-          <ProbeTrendChart
-            :targets="trendTargets"
-            :latency="server.history.latencySeries"
-            :loss="server.history.packetLossSeries"
-          />
-        </div>
-        <template v-for="(probe, index) in probeRows" :key="probe.target">
-          <div class="node-probe__latency" :style="{ gridRow: index + 1 }" :title="probe.latencyTitle">
-            <span class="node-probe__dot" aria-hidden="true" />
-            <span class="node-probe__label">{{ probe.label }}</span>
-            <span class="node-probe__value" :class="{ 'node-probe__value--muted': typeof probe.latencyValue !== 'number' }">
-              {{ formatLatency(probe.latencyValue) }}
-            </span>
+        <div v-for="probe in probeRows" :key="probe.target" class="node-probe__row">
+          <span class="node-probe__dot" :data-tone="probe.latencyTone" aria-hidden="true" />
+          <span class="node-probe__label" :title="probe.latencyTitle">{{ probe.label }}</span>
+          <span class="node-probe__latency" :data-tone="probe.latencyTone" :title="probe.latencyTitle">
+            {{ latencyDisplay(probe.latencyValue) }}
+          </span>
+          <div class="node-probe__trend" :data-tone="probe.latencyTone">
+            <ProbeTrendChart :label="probe.label" :samples="probe.samples" />
           </div>
-          <div class="node-probe__loss" :style="{ gridRow: index + 1 }" :title="probe.lossTitle">
-            <span>丢包</span>
-            <span class="node-probe__value" :class="{ 'node-probe__value--muted': typeof probe.lossValue !== 'number' }">
+          <span class="node-probe__loss" :title="probe.lossTitle">
+            <span v-if="probe.lossValue !== false">丢包</span>
+            <span class="node-probe__loss-value" :data-tone="probe.lossTone">
               {{ formatProbePercent(probe.lossValue) }}
             </span>
-          </div>
-        </template>
+          </span>
+        </div>
       </div>
 
       <CarrierRouteSummary v-if="server.routeSummary !== undefined" :summary="server.routeSummary" />
