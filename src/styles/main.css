@@ -1903,8 +1903,7 @@ a {
   background: rgb(255 255 255 / 15%);
 }
 
-:root[data-theme='dark'] .node-box,
-:root[data-theme='dark'] .carrier-routes {
+:root[data-theme='dark'] .node-box {
   background: rgb(255 255 255 / 5%);
 }
 
@@ -2120,24 +2119,15 @@ a {
 
 .carrier-routes {
   min-width: 0;
-  padding: 7px 6px 6px;
-  border-radius: 8px;
-  background: rgb(255 255 255 / 15%);
   color: var(--ink);
   font-size: 11px;
   line-height: 1.2;
 }
 
-.carrier-routes__title {
-  margin: 0 0 2px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
 .carrier-routes__table {
   width: calc(100% + 8px);
   margin: 0 -4px;
-  border-spacing: 4px 3px;
+  border-spacing: 4px 2px;
   table-layout: fixed;
 }
 
@@ -2163,44 +2153,31 @@ a {
 .carrier-routes__badge {
   display: flex;
   min-width: 0;
-  min-height: 21px;
+  min-height: 18px;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 2px 3px;
-  border-radius: 7px;
   font-weight: 600;
   white-space: nowrap;
 }
 
-.carrier-routes__badge > span:first-child,
-.carrier-routes__city {
+.carrier-routes__badge > span:first-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .carrier-routes__badge--forward {
-  background: color-mix(in srgb, var(--success) 15%, transparent);
   color: var(--success);
 }
 
 .carrier-routes__badge--reverse {
-  background: color-mix(in srgb, var(--warning) 16%, transparent);
   color: var(--warning);
 }
 
 .carrier-routes__badge--muted {
-  background: color-mix(in srgb, var(--muted) 10%, transparent);
   color: var(--muted);
   font-weight: 400;
-}
-
-.carrier-routes__city {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
-  font-size: 10px;
 }
 
 .carrier-routes__empty {

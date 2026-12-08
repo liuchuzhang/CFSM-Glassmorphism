@@ -23,6 +23,7 @@ describe('可选的三网线路摘要', () => {
     }, source)
     const mobile = toGlassServer(server, null).routeSummary?.routes.reverse.cm
     expect(mobile && describeCarrierRoute(mobile, 'reverse').text).toBe('CMI → 移动骨干')
+    expect(mobile).not.toHaveProperty('city')
     expect(mobile && describeCarrierRoute({ ...mobile, asns: [], status: 'partial' }, 'forward'))
       .toMatchObject({ text: '移动骨干', hint: '部分跳点响应 · 探针网络 移动骨干', partial: true })
   })

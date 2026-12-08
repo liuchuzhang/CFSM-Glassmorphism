@@ -12,9 +12,9 @@ export const ROUTE_DIRECTIONS = [
 ] as const satisfies readonly { id: RouteDirection, label: string, shortLabel: string }[]
 
 const backboneNames = new Map([
-  ['4134', '163'], ['4812', '163'], ['4809', 'CN2'],
+  ['4134', '163'], ['4812', '163'], ['4809', 'CN2'], ['63835', '电信接入'], ['140365', '电信接入'],
   ['4837', '169'], ['17621', '169'], ['9929', '9929'], ['10099', '联通国际'],
-  ['9808', '移动骨干'], ['58453', 'CMI'], ['58807', 'CMIN2'],
+  ['9808', '移动骨干'], ['58453', 'CMI'], ['58807', 'CMIN2'], ['56047', '移动接入'],
 ])
 
 const routeStatuses: Record<RouteStatus, string> = {

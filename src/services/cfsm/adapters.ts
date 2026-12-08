@@ -284,7 +284,6 @@ function normalizeRouteTrace(value: unknown): CarrierRouteTrace | null {
     status: entry.status,
     asns,
     endpointAsn: routeAsn(entry.endpointAsn),
-    city: stringValue(entry.city)?.slice(0, 72) ?? null,
   }
 }
 

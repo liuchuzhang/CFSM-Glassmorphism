@@ -22,7 +22,6 @@ export interface CarrierRouteTrace {
   status: RouteStatus
   asns: string[]
   endpointAsn: string | null
-  city: string | null
 }
 
 export interface CarrierRouteSummary {

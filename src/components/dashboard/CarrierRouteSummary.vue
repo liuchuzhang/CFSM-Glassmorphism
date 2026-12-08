@@ -11,7 +11,7 @@ const rows = computed(() => {
     label,
     traces: ROUTE_DIRECTIONS.map((direction) => {
       const trace = routes[direction.id][id]
-      return { ...direction, ...describeCarrierRoute(trace, direction.id), city: trace.city }
+      return { ...direction, ...describeCarrierRoute(trace, direction.id) }
     }),
   })) : []
 })
@@ -19,9 +19,6 @@ const rows = computed(() => {
 
 <template>
   <section class="carrier-routes" aria-label="三网线路">
-    <h3 class="carrier-routes__title">
-      三网线路
-    </h3>
     <p v-if="!summary" class="carrier-routes__empty">
       暂无采集结果
     </p>
@@ -47,7 +44,6 @@ const rows = computed(() => {
                 :class="[`carrier-routes__badge--${trace.id}`, { 'carrier-routes__badge--muted': !trace.responding }]"
                 :title="trace.hint"
               ><span>{{ trace.text }}</span><span v-if="trace.partial" aria-label="部分跳点响应">*</span></span>
-              <small v-if="trace.city" class="carrier-routes__city" :title="trace.city">{{ trace.city }}</small>
             </td>
           </tr>
         </tbody>
