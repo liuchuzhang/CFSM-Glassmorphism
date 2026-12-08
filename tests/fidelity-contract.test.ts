@@ -176,24 +176,14 @@ describe('Komari fidelity contracts', () => {
 
   /* 第 11 轮：首页高保真复刻。 */
 
-  it('encodes ping bars by Komari signal tone instead of bar height', () => {
+  it('renders compact trends and preserves theme tokens', () => {
     const card = source('../src/components/dashboard/ServerCard.vue')
+    const chart = source('../src/components/dashboard/ProbeTrendChart.vue')
     const stylesheet = source('../src/styles/main.css')
-
-    // 上游用 signal-1..5 的颜色分级表达数值，柱子一律满高。
-    for (const threshold of ['latency <= 60', 'latency <= 100', 'latency <= 160', 'latency <= 200']) {
-      expect(card).toContain(threshold)
-    }
-    for (const threshold of ['loss <= 1', 'loss <= 3', 'loss <= 6', 'loss <= 9']) {
-      expect(card).toContain(threshold)
-    }
-    expect(card).toContain('ping-signal-pattern-2')
-    expect(card).toContain('ping-signal-pattern-4')
-    // 无采样时渲染固定数量的中性占位柱，而不是留白。
-    expect(card).toContain('EMPTY_PING_BAR_COUNT = 20')
-    // 柱子高度不再承载数值。
-    expect(card).not.toContain('barHeights')
-    expect(stylesheet).toMatch(/\.node-probe__bars span\s*\{[^}]*height: 100%/s)
+    expect(card).toContain('v-if="hasProbeHistory"')
+    expect(card).toContain('<CarrierRouteSummary')
+    expect(chart).toContain('vue-echarts')
+    expect(stylesheet).not.toContain('.node-probe__bars')
 
     // signal 色阶按上游原样移植，含亮色、暗色与两套色觉友好变体。
     expect(stylesheet).toContain('--signal-1: #059669')
@@ -281,12 +271,14 @@ describe('Komari fidelity contracts', () => {
       'node-card__chips',
       'node-metrics',
       'node-boxes',
-      'node-probes',
+      'node-probe',
+      'CarrierRouteSummary',
       'node-tags',
       'node-card__offline',
     ]) {
       expect(card).toContain(marker)
     }
+    expect(card.indexOf('<CarrierRouteSummary')).toBeGreaterThan(card.indexOf('class="node-probe"'))
     // 头部右侧与 Komari 一致：收藏、OS 图标、地区旗帜。
     expect(card).toContain('osIconUrl(server.operatingSystem)')
     expect(card).toContain('flagUrl(regionCode)')

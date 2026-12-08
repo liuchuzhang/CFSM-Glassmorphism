@@ -402,9 +402,10 @@ describe('第 11 轮首页成果在本轮不回退', () => {
     expect(serverList).not.toContain('formatDetailUptime')
   })
 
-  it('Ping / Loss 满高柱与 signal 色阶未被改动', () => {
-    expect(serverCard).toContain('EMPTY_PING_BAR_COUNT = 20')
-    expect(serverCard).toContain("if (loss <= 1) return 'is-signal-1'")
+  it('首页窗口折线不发起详情历史请求', () => {
+    expect(serverCard).toContain(':latency="server.history.latencySeries"')
+    expect(serverCard).toContain(':loss="server.history.packetLossSeries"')
+    expect(serverCard).not.toContain('fetchHistory')
   })
 
   it('总览卡片仍是 --radius 圆角、节点卡仍是 14px', () => {

@@ -14,6 +14,22 @@ export type LatencyValues = Record<LatencyCarrier, ProbeValue>
 export type ProbeValues = Record<ProbeTarget, ProbeValue>
 export type ProbeLabels = Record<ProbeTarget, string>
 
+export type RouteCarrier = Exclude<LatencyCarrier, 'bd'>
+export type RouteDirection = 'forward' | 'reverse'
+export type RouteStatus = 'reached' | 'partial' | 'timeout' | 'unavailable' | 'rateLimited' | 'error'
+
+export interface CarrierRouteTrace {
+  status: RouteStatus
+  asns: string[]
+  endpointAsn: string | null
+  city: string | null
+}
+
+export interface CarrierRouteSummary {
+  measuredAt: number
+  routes: Record<RouteDirection, Record<RouteCarrier, CarrierRouteTrace>>
+}
+
 /**
  * `/api/servers` 的 `servers[].ping` / `servers[].loss` 单个采样点。
  *
@@ -110,6 +126,7 @@ export interface CfsmServer {
   packetLoss: ProbeValues
   latencyWindow: LatencyWindowSample[]
   packetLossWindow: LatencyWindowSample[]
+  routeSummary?: CarrierRouteSummary | null
   memoryTotal: NullableNumber
   memoryUsed: NullableNumber
   swapTotal: NullableNumber

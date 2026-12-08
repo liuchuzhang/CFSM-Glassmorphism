@@ -1616,11 +1616,7 @@ a {
   margin-top: -4px;
 }
 
-/*
- * 舒适档与 compact 同样走上游 CardX 的 `medium`，盒模型完全一致，
- * 唯一的区别是延迟 / 丢包面板由 `h-11`(44px) 变成 `h-12`(48px)。
- * 此前这一档沿用卡片级 14px 内边距 + 12px gap，1440 实测比上游高 4px。
- */
+/* 舒适档与 compact 共用 CardX 的 medium 盒模型。 */
 .node-card--comfortable {
   gap: 0;
   padding: 0;
@@ -1644,13 +1640,9 @@ a {
   margin-top: -4px;
 }
 
-.node-card--comfortable .node-probe {
-  min-height: 48px;
-}
-
 /*
  * 宽松档是上游唯一使用 CardX `large` 的尺寸：头部 `px-6 py-4`（52px）、
- * 主体 `p-6 pt-0`（24px）、内容行距 `gap-4`（16px）、面板 `h-14`（56px）。
+ * 主体 `p-6 pt-0`（24px）、内容行距 `gap-4`（16px）。
  * 此前这一档只把卡片内边距改成 20px，1440 实测比上游矮 36px。
  */
 .node-card--large {
@@ -1675,10 +1667,6 @@ a {
 
 .node-card--large .node-card__chips {
   margin-top: -4px;
-}
-
-.node-card--large .node-probe {
-  min-height: 56px;
 }
 
 .node-card__header {
@@ -1916,7 +1904,8 @@ a {
 }
 
 :root[data-theme='dark'] .node-box,
-:root[data-theme='dark'] .node-probe {
+:root[data-theme='dark'] .node-probe,
+:root[data-theme='dark'] .carrier-routes {
   background: rgb(255 255 255 / 5%);
 }
 
@@ -1988,116 +1977,181 @@ a {
   color: oklch(0.546 0.245 262.881);
 }
 
-.node-probes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-
-/* 上游延迟/丢包面板：padding 8px、gap 6px、头部与柱区各 11px，总高 44。 */
 .node-probe {
-  display: flex;
+  display: grid;
   min-width: 0;
-  min-height: 44px;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px;
+  grid-template-columns: minmax(0, 91px) minmax(12px, 1fr) max-content;
+  grid-auto-rows: 22px;
+  align-items: center;
+  column-gap: 4px;
+  padding: 3px 6px;
   border-radius: 8px;
   background: rgb(255 255 255 / 15%);
+  color: var(--ink);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
 }
 
-/* 上游离线时两块面板是 `blur-xs opacity-50`（实测 blur(4px) / 0.5）。 */
 .node-card--offline .node-probe {
   opacity: 0.5;
   filter: blur(4px);
 }
 
 .node-card--mini .node-probe {
-  min-height: 28px;
-  gap: 4px;
-  padding: 4px;
+  grid-auto-rows: 20px;
+  padding: 2px 4px;
 }
 
-.node-card--mini .node-probe__bars {
-  min-height: 5px;
-}
-
-.node-probe__head {
+.node-probe__latency,
+.node-probe__loss {
   display: flex;
+  min-width: 0;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1;
+  gap: 4px;
+  white-space: nowrap;
 }
 
-/*
- * 上游延迟 / 丢包面板的数值是 `<span class="font-medium">`：**500**，且**没有**
- * `tabular-nums`，颜色也走继承的 foreground。这里此前写成 600 + tabular-nums，
- * 600 会被字重匹配落到 Bold，11px「21.0 ms」实测 43.01px 对 40.66px。
- */
+.node-probe__latency { grid-column: 1; }
+
+.node-probe__loss {
+  grid-column: 3;
+  justify-content: flex-end;
+  color: var(--muted);
+}
+
+.node-probe__dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.node-probe__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .node-probe__value {
-  color: var(--ink);
+  color: var(--success);
   font-weight: 500;
 }
 
-/*
- * 与 Komari 一致：柱子满高、等宽，数值由 signal 色阶表达。
- * hover 时整条面板提亮，单根柱纵向放大，和上游的 scale-y-160 一致。
- */
-/* 上游柱区实测 11px 高（面板 44 = 8+11+6+11+8）。 */
-.node-probe__bars {
-  display: grid;
+.node-probe__value--muted { color: var(--muted); }
+
+.node-probe__trend {
+  position: relative;
   min-width: 0;
-  flex: 1;
-  align-items: end;
-  gap: 1px;
-  min-height: 11px;
-  opacity: 0.8;
+  grid-column: 2;
+  align-self: stretch;
 }
 
-.node-probe:hover .node-probe__bars {
-  opacity: 1;
+.node-probe__chart {
+  position: absolute;
+  inset: 0;
+  min-width: 0;
 }
 
-.node-probe__bars span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 1px;
-  transition: transform 150ms ease;
+.carrier-routes {
+  min-width: 0;
+  padding: 7px 6px 6px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 15%);
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.2;
 }
 
-.node-probe__bars span:hover {
-  transform: scaleY(1.6);
+.carrier-routes__title {
+  margin: 0 0 2px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
-.node-probe__bars .is-signal-1 { background: var(--signal-1); }
-.node-probe__bars .is-signal-2 { background: var(--signal-2); }
-.node-probe__bars .is-signal-3 { background: var(--signal-3); }
-.node-probe__bars .is-signal-4 { background: var(--signal-4); }
-.node-probe__bars .is-signal-5 { background: var(--signal-5); }
+.carrier-routes__table {
+  width: calc(100% + 8px);
+  margin: 0 -4px;
+  border-spacing: 4px 3px;
+  table-layout: fixed;
+}
 
-/*
- * 上游有两档中性色，不能混用：
- * `bg-muted-foreground/10` 是整段无数据时的占位柱（`buildEmptyPingBars`），
- * `bg-muted-foreground/15` 是序列**中间**某个时间桶没有采样时的空洞柱
- * （`buildPingBars` 里 `value === null` 的分支）。
- * 空洞必须留在原位，否则后面的柱子会整体前移，时间轴随之错位。
- */
-.node-probe__bars .is-empty {
+.carrier-routes__carrier-col { width: 27px; }
+
+.carrier-routes__table th {
+  padding: 0;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.carrier-routes__table tbody th {
+  text-align: start;
+  white-space: nowrap;
+}
+
+.carrier-routes__table td {
+  padding: 0;
+  text-align: center;
+  vertical-align: top;
+}
+
+.carrier-routes__badge {
+  display: flex;
+  min-width: 0;
+  min-height: 21px;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 2px 3px;
+  border-radius: 7px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.carrier-routes__badge > span:first-child,
+.carrier-routes__city {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.carrier-routes__badge--forward {
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+  color: var(--success);
+}
+
+.carrier-routes__badge--reverse {
+  background: color-mix(in srgb, var(--warning) 16%, transparent);
+  color: var(--warning);
+}
+
+.carrier-routes__badge--muted {
   background: color-mix(in srgb, var(--muted) 10%, transparent);
+  color: var(--muted);
+  font-weight: 400;
 }
 
-.node-probe__bars .is-gap {
-  background: color-mix(in srgb, var(--muted) 15%, transparent);
+.carrier-routes__city {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .node-probe__bars span:hover {
-    transform: none;
-  }
+.carrier-routes__empty {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.carrier-routes__times {
+  display: flex;
+  justify-content: space-between;
+  gap: 3px;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
 }
 
 .node-tags {

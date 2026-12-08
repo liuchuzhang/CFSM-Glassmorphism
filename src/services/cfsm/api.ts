@@ -83,7 +83,7 @@ export async function fetchServers(
 ): Promise<ServerCollection> {
   if (!base) throw new Error('No CFSM API base is configured')
   const source = apiSource(base, sourceIndex)
-  const payload = await cfsmGet('/api/servers', { ...options, base })
+  const payload = await cfsmGet('/api/servers?includeRoutes=1', { ...options, base })
   return normalizeServerCollection(payload, source)
 }
 

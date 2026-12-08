@@ -8,9 +8,9 @@ import {
 import { toGlassServer as toGlassServerView } from '@/services/cfsm/glassmorphism-adapter'
 import { numericWindowSamples, probeSeriesFor, seriesTargets } from '@/domain/probe-window'
 import { PROBE_TARGETS } from '@/constants/probes'
+import { probeTrendOptions } from '@/domain/probe-trends'
 
 const stylesheet = readFileSync(new URL('../src/styles/main.css', import.meta.url), 'utf8')
-const serverCard = readFileSync(new URL('../src/components/dashboard/ServerCard.vue', import.meta.url), 'utf8')
 const detailView = readFileSync(new URL('../src/views/ServerDetailView.vue', import.meta.url), 'utf8')
 
 const source = { base: 'https://status.example', label: 'status.example' }
@@ -120,12 +120,19 @@ describe('首页窗口按探测目标分组（BUG-001 回归）', () => {
     expect(numericWindowSamples({ ct: probeSeriesFor(view.history.latencySeries, 'ct') })).toEqual([21, 20])
   })
 
-  it('柱状图按时间桶渲染，null 用独立的空洞样式而不是被过滤掉', () => {
-    expect(serverCard).toContain('points.map((point, index)')
-    expect(serverCard).toContain("className: typeof point.value === 'number' ? tone(point.value) : 'is-gap'")
-    expect(serverCard).toContain('probeSeriesFor(series, target)')
-    expect(stylesheet).toContain('.node-probe__bars .is-gap')
-    expect(stylesheet).toContain('.node-probe__bars .is-empty')
+  it('折线保留原时间戳与缺口，真实零丢包仍是有效数据', () => {
+    const latency = { ct: [
+      { timestamp: 1000, value: 21 },
+      { timestamp: 4000, value: null },
+      { timestamp: 5000, value: 20 },
+    ] }
+    const loss = { ct: [{ timestamp: 1000, value: 0 }] }
+    const chart = probeTrendOptions(['ct'], latency, loss, false)
+    expect(chart?.series).toMatchObject([
+      { data: [[1000, 21], [4000, null], [5000, 20]], connectNulls: false, lineStyle: { type: 'solid' } },
+      { data: [[1000, 0]], connectNulls: false, lineStyle: { type: 'dashed' } },
+    ])
+    expect(probeTrendOptions(['ct'], {}, {}, false)).toBeNull()
   })
 })
 

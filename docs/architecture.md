@@ -347,3 +347,7 @@ probe 三态、多 API Base、主题设置、Earth 三 renderer 与点击路径�
 - **发布护栏按真实构成重设**：`validate:dist` 体积预算改为 JS 2816 KiB / CSS 128 KiB / 总资源 6144 KiB；Komari RPC 残留扫描由裸 `common:` 收紧为字符串字面量正则，避免误判 three.js shader chunk 等第三方内部结构。
 
 本轮未完成的 P1/P2（总览卡片结构、NodeCard/NodeList 内部结构、echarts 图表族、详情页层级、图标与 UI 基元、间距校准、死 CSS 清理）在 `docs/fidelity-audit.md` 中逐条列出，不得视为已对齐。
+
+## 首页三网线路
+
+首页仍按各节点所属 API 来源取一次列表。可选的路由摘要经 adapter 校验，卡片只使用状态、ASN、探针城市和采集时间。折线由每卡一个 ECharts 实例绘制，延迟用实线，丢包用虚线，两者保留采样时间及缺口。

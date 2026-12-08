@@ -369,10 +369,10 @@ describe('v1.1.0-test.2 的成果不回退', () => {
     expect(serverCard).not.toContain('formatCfsmDate')
   })
 
-  it('Ping / Loss 仍是满高柱与五级 signal 色阶，0% 丢包不会变空', () => {
-    expect(serverCard).toContain('EMPTY_PING_BAR_COUNT = 20')
-    expect(serverCard).toContain("if (loss <= 1) return 'is-signal-1'")
-    expect(serverCard).toContain("return 'is-signal-5 ping-signal-pattern-4'")
+  it('延迟和丢包同行显示，并保留零丢包的数值', () => {
+    expect(serverCard).toContain('class="node-probe__latency"')
+    expect(serverCard).toContain('class="node-probe__loss"')
+    expect(serverCard).toContain('lossValue: loss.value ?? probe.packetLoss')
     expect(stylesheet).toContain('--signal-1')
     expect(stylesheet).toContain('--signal-5')
   })

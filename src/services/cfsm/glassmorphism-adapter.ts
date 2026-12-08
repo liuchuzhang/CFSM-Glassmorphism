@@ -25,16 +25,16 @@ function probeTargetKeys(): readonly ProbeTarget[] {
   return PROBE_TARGETS
 }
 
-/*
- * 把 `/api/servers` 的窗口按探测目标拆成等长时间序列。
- *
- * 每个目标都保留全部时间桶，`null`（无采样）与 `false`（未配置）原样保留：
- * 首页柱状图按桶逐格渲染，过滤掉空洞会让后续柱子前移并造成时间轴错位。
- * 某个目标在整段窗口里都是 `false` 时不产出序列——那表示该探测点没有配置。
- */
+// Share each REST window across subsequent realtime updates to the same server.
+const probeSeriesCache = new WeakMap<readonly LatencyWindowSample[], GlassServer['history']['latencySeries']>()
+
+// Retain missing samples at their original timestamps so the chart leaves a gap.
+
 function probeSeries(
   window: readonly LatencyWindowSample[],
 ): Partial<Record<ProbeTarget, GlassLatencySample[]>> {
+  const cached = probeSeriesCache.get(window)
+  if (cached) return cached
   const series: Partial<Record<ProbeTarget, GlassLatencySample[]>> = {}
   for (const target of PROBE_TARGETS) {
     const points = window.map((sample) => ({
@@ -44,6 +44,7 @@ function probeSeries(
     if (points.length === 0 || points.every((point) => point.value === false)) continue
     series[target] = points
   }
+  probeSeriesCache.set(window, series)
   return series
 }
 function boundedPercentage(value: number | null): number | null {
@@ -131,6 +132,7 @@ export function toGlassServer(server: CfsmServer, config: SiteConfig | null): Gl
       latencySeries: probeSeries(server.latencyWindow),
       packetLossSeries: probeSeries(server.packetLossWindow),
     },
+    ...(server.routeSummary !== undefined ? { routeSummary: server.routeSummary } : {}),
     gpus: server.gpus.map((gpu) => ({
       id: gpu.id,
       name: gpu.name,

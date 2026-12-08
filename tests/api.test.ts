@@ -93,7 +93,7 @@ describe('CFSM REST services', () => {
     const result = await fetchAllServerSources(['https://status.example'], { fetcher })
 
     expect(result.collections[0]?.servers).toHaveLength(64)
-    expect(requests).toEqual(['https://status.example/api/servers'])
+    expect(requests).toEqual(['https://status.example/api/servers?includeRoutes=1'])
   })
 
   it('loads detail and history from the owning API base without a list request', async () => {

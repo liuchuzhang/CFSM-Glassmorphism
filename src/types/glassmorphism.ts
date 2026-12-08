@@ -1,4 +1,4 @@
-import type { ProbeTarget, ProbeValue, ProviderTags, Reachability } from './cfsm'
+import type { CarrierRouteSummary, ProbeTarget, ProbeValue, ProviderTags, Reachability } from './cfsm'
 
 export interface GlassResourceMetric {
   used: number | null
@@ -23,8 +23,7 @@ export interface GlassGpuMetric {
  * 首页延迟 / 丢包小窗口的一个采样点。
  *
  * 必须保留 `null`（该时间桶无采样）与 `false`（该探测点未配置），
- * 因为柱状图是**按时间桶**逐格渲染的：把空洞过滤掉会让后面的柱子整体前移，
- * 时间轴随之错位——这正是第 14 轮修掉的 BUG-001。
+ * 折线须保留原始时间戳和缺口，避免把无采样误显示为零。
  */
 export interface GlassLatencySample {
   timestamp: number
@@ -81,6 +80,7 @@ export interface GlassServer {
   udpConnections: number | null
   latency: GlassLatencyMetric[]
   history: GlassHistorySummary
+  routeSummary?: CarrierRouteSummary | null
   gpus: GlassGpuMetric[]
   connectivity: {
     ipv4: Reachability

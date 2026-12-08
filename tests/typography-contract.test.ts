@@ -215,7 +215,6 @@ describe('被截断的总览数值仍然可读（D-02）', () => {
  * 375 与 768 档同步复测：卡片 x/y/宽、总览卡片几何、页面无横向溢出均未变化。
  */
 describe('节点卡盒模型照抄上游，而不是用内边距抵消行盒误差', () => {
-  // 必须按行首匹配：`.node-probe__bars {` 也是 `.node-card--mini .node-probe__bars {` 的子串。
   function block(selector: string): string {
     const start = stylesheet.indexOf(`
 ${selector} {`)
@@ -240,12 +239,12 @@ ${selector} {`)
     expect(block('.node-tag')).toContain('height: 20px')
   })
 
-  it('延迟 / 丢包面板的盒模型与上游一致', () => {
+  it('三网监测行和线路摘要共享卡片紧凑边距', () => {
     const probe = block('.node-probe')
-    expect(probe).toContain('padding: 8px')
-    expect(probe).toContain('gap: 6px')
-    expect(probe).toContain('min-height: 44px')
-    expect(block('.node-probe__bars')).toContain('min-height: 11px')
+    expect(probe).toContain('grid-auto-rows: 22px')
+    expect(probe).toContain('padding: 3px 6px')
+    expect(block('.carrier-routes')).toContain('padding: 7px 6px 6px')
+    expect(block('.node-probe__trend')).toContain('grid-column: 2')
   })
 })
 

@@ -1,3 +1,4 @@
+import type { CarrierRouteSummary, CarrierRouteTrace, RouteStatus } from '@/types/cfsm'
 import { splitProviderTags } from './provider-tags'
 import type {
   ApiSource,
@@ -264,6 +265,47 @@ export function normalizeSiteConfig(value: unknown): SiteConfig {
   }
 }
 
+function routeAsn(value: unknown): string | null {
+  return typeof value === 'string' && /^\d{1,10}$/.test(value) ? value : null
+}
+
+function isRouteStatus(value: unknown): value is RouteStatus {
+  return value === 'reached' || value === 'partial' || value === 'timeout'
+    || value === 'unavailable' || value === 'rateLimited' || value === 'error'
+}
+
+function normalizeRouteTrace(value: unknown): CarrierRouteTrace | null {
+  const entry = objectValue(value)
+  if (!isRouteStatus(entry.status)) return null
+  const asns = Array.isArray(entry.asns)
+    ? entry.asns.slice(0, 30).map(routeAsn).filter((asn) => asn !== null)
+    : []
+  return {
+    status: entry.status,
+    asns,
+    endpointAsn: routeAsn(entry.endpointAsn),
+    city: stringValue(entry.city)?.slice(0, 72) ?? null,
+  }
+}
+
+function normalizeRouteGroup(value: unknown) {
+  const group = objectValue(value)
+  const ct = normalizeRouteTrace(group.ct)
+  const cu = normalizeRouteTrace(group.cu)
+  const cm = normalizeRouteTrace(group.cm)
+  return ct && cu && cm ? { ct, cu, cm } : null
+}
+
+function normalizeRouteSummary(value: unknown): CarrierRouteSummary | null {
+  const summary = objectValue(value)
+  const measuredAt = numberValue(summary.measuredAt)
+  if (measuredAt === null || measuredAt <= 0 || measuredAt > 8.64e15) return null
+  const routes = objectValue(summary.routes)
+  const forward = normalizeRouteGroup(routes.forward)
+  const reverse = normalizeRouteGroup(routes.reverse)
+  return forward && reverse ? { measuredAt, routes: { forward, reverse } } : null
+}
+
 export function normalizeServer(
   value: unknown,
   source: ApiSource,
@@ -312,6 +354,7 @@ export function normalizeServer(
     packetLoss: probeValues(input, 'loss'),
     latencyWindow: latencyWindow(input.ping),
     packetLossWindow: latencyWindow(input.loss),
+    ...('route_summary' in input ? { routeSummary: normalizeRouteSummary(input.route_summary) } : {}),
     memoryTotal: numberValue(input.ram_total),
     memoryUsed: numberValue(input.ram_used),
     swapTotal: numberValue(input.swap_total),

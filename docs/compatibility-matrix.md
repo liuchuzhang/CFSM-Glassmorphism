@@ -136,7 +136,8 @@ CFSM 仍只按可靠 `region` 做地球定位，后台仍外链 `/admin#admin`�
 | GPU 利用率 | GPU 指标卡 | gpu_info id/name/info | 兼容数组和 JSON 字符串 | ✅ 一致 |
 | 磁盘 IO | 吞吐、IOPS、await、util | disk 对象 | 缺失或全零时隐藏 | ✅ 一致 |
 | 八目标即时延迟/丢包 | Ping 指标 | ping/loss 的 CT/CU/CM/BD 与 Node 1–4 字段 | 三态映射；首页保留旧四线路，详情完整显示旧四线路和 Node 1–4 | ✅ 一致 |
-| 延迟窗口小图 | 历史延迟序列 | `/api/servers` ping/loss 窗口 | 使用真实稀疏时间戳，不补点 | ✅ 一致 |
+| 延迟 / 丢包折线 | 首页节点卡 | `/api/servers` ping/loss 窗口 | 按运营商显示实线延迟、虚线丢包，缺口留空 | 🟢 定制 |
+| 三网线路 | 首页节点卡 | `/api/servers?includeRoutes=1` | 去程、回程摘要；未上报显示空态，旧后端隐藏区块 | 🟢 定制 |
 | 在线状态 | Komari online 字段 | is_online 或 last_updated/timestamp | 遵循五分钟在线阈值 | 🟢 等价实现 |
 | 多 API Base | 原主题单后端 | apiBase meta 可配置多个 origin | 每个节点保存 source ownership | 🟢 等价实现 |
 | 定时刷新间隔 | dataUpdateInterval/RPC | REST 回退 + Agent 配置的 WSS 上报节奏 | 设置只控制 WebSocket 不可用时的 REST 补偿轮询；WSS 按 `wss_report_interval` 推送，前端不强制为 5 秒或 10 秒 | 🟡 降级实现 |

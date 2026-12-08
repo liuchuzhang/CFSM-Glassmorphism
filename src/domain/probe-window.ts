@@ -7,7 +7,7 @@ import type { GlassLatencySample, GlassHistorySummary } from '@/types/glassmorph
  * 窗口来自 `/api/servers` 的 `servers[].ping` / `servers[].loss`，
  * 服务端按时间桶输出固定 20 个点、覆盖 2 小时，每个点含全部 8 个探测目标。
  * 序列按目标分组保存，`null`（该桶无采样）与 `false`（该探测点未配置）都必须保留：
- * 柱状图是按桶逐格渲染的，过滤空洞会让后续柱子前移、时间轴错位。
+ * 折线保留原始时间戳和空洞。
  */
 
 export type ProbeSeriesMap = Partial<Record<ProbeTarget, GlassLatencySample[]>>
@@ -29,7 +29,7 @@ export function seriesTargets(
  * 把整个窗口压成纯数值样本，供健康度这类**聚合统计**使用。
  *
  * 这里丢弃 `null` / `false` 是正确的：平均值本来就只能由真实采样构成。
- * 但它不能用来画柱状图——那需要保留时间桶。
+ * 绘图须使用保留时间戳和空洞的原始序列。
  */
 export function numericWindowSamples(series: ProbeSeriesMap): number[] {
   return Object.values(series).flatMap((points) => (
