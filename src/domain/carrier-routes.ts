@@ -12,9 +12,13 @@ export const ROUTE_DIRECTIONS = [
 ] as const satisfies readonly { id: RouteDirection, label: string, shortLabel: string }[]
 
 const backboneNames = new Map([
-  ['4134', '163'], ['4812', '163'], ['4809', 'CN2'], ['63835', '电信接入'], ['140365', '电信接入'],
+  ['4134', '163'], ['4812', '163'], ['4809', 'CN2'],
   ['4837', '169'], ['17621', '169'], ['9929', '9929'], ['10099', '联通国际'],
-  ['9808', '移动骨干'], ['58453', 'CMI'], ['58807', 'CMIN2'], ['56047', '移动接入'],
+  ['9808', '移动骨干'], ['58453', 'CMI'], ['58807', 'CMIN2'],
+])
+
+const accessNetworkNames = new Map([
+  ['63835', '电信接入'], ['140365', '电信接入'], ['56047', '移动接入'],
 ])
 
 const routeStatuses: Record<RouteStatus, string> = {
@@ -28,9 +32,10 @@ const routeStatuses: Record<RouteStatus, string> = {
 
 export function describeCarrierRoute(trace: CarrierRouteTrace, direction: RouteDirection) {
   const endpoint = direction === 'forward' || trace.status === 'reached' ? trace.endpointAsn : null
-  const path = [...new Set(trace.asns.map((asn) => backboneNames.get(asn)).filter(Boolean))].join(' → ')
-  const endpointLabel = endpoint ? backboneNames.get(endpoint) ?? `AS${endpoint}` : ''
-  const guide = path || endpointLabel
+  const backbones = [...new Set(trace.asns.map((asn) => backboneNames.get(asn)).filter(Boolean))].join(' → ')
+  const path = [...new Set(trace.asns.map((asn) => backboneNames.get(asn) ?? accessNetworkNames.get(asn)).filter(Boolean))].join(' → ')
+  const endpointLabel = endpoint ? backboneNames.get(endpoint) ?? accessNetworkNames.get(endpoint) ?? `AS${endpoint}` : ''
+  const guide = backbones || path || endpointLabel
   const status = routeStatuses[trace.status]
   const responding = trace.status === 'reached' || trace.status === 'partial'
   const text = guide && responding ? guide : status

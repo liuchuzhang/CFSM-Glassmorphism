@@ -5,7 +5,7 @@ import { toGlassServer } from '@/services/cfsm/glassmorphism-adapter'
 
 describe('可选的三网线路摘要', () => {
   const source = { base: 'https://status.example', label: 'status.example' }
-  const trace = { status: 'reached', asns: ['58453', '9808', '9808'], endpointAsn: '9808', city: null }
+  const trace = { status: 'reached', asns: ['58453', '9808', '9808', '56047'], endpointAsn: '56047', city: 'Changsha' }
 
   it('支持旧 Worker 以及尚未上报的节点', () => {
     expect(toGlassServer(normalizeServer({ id: 'hk' }, source), null).routeSummary).toBeUndefined()
@@ -22,9 +22,11 @@ describe('可选的三网线路摘要', () => {
       },
     }, source)
     const mobile = toGlassServer(server, null).routeSummary?.routes.reverse.cm
-    expect(mobile && describeCarrierRoute(mobile, 'reverse').text).toBe('CMI → 移动骨干')
+    expect(mobile && describeCarrierRoute(mobile, 'reverse')).toMatchObject({
+      text: 'CMI → 移动骨干', hint: '已到达 · CMI → 移动骨干 → 移动接入',
+    })
     expect(mobile).not.toHaveProperty('city')
     expect(mobile && describeCarrierRoute({ ...mobile, asns: [], status: 'partial' }, 'forward'))
-      .toMatchObject({ text: '移动骨干', hint: '部分跳点响应 · 探针网络 移动骨干', partial: true })
+      .toMatchObject({ text: '移动接入', hint: '部分跳点响应 · 探针网络 移动接入', partial: true })
   })
 })
