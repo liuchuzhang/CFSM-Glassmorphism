@@ -2165,8 +2165,6 @@ a {
   justify-content: center;
   gap: 2px;
   padding-inline: 3px;
-  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
-  border-radius: 5px;
   font-weight: 600;
   white-space: nowrap;
 }
