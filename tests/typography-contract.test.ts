@@ -248,7 +248,7 @@ ${selector} {`)
     expect(block(":root[data-theme='dark'] .carrier-routes")).toContain('background: rgb(255 255 255 / 5%)')
     const routeBadge = block('.carrier-routes__badge')
     expect(routeBadge).toContain('min-height: 18px')
-    expect(routeBadge).toContain('border: 1px solid color-mix(in srgb, currentColor 50%, transparent)')
+    expect(routeBadge).toContain('border: 1px solid color-mix(in srgb, currentColor 24%, transparent)')
   })
 })
 
